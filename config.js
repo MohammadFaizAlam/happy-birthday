@@ -19,48 +19,41 @@
 window.BDAY_CONFIG = {
 
   /* ---------- 1. Who it's for --------------------------------------------- */
-  name: "Baabyy",        // her name, the way you'd write it in a sentence
-  nickname: "Baby",      // what you call her. "" = use her name instead
-  lights: "",            // what the sign spells at the big moment.
-                         // "" = her name. Up to 20 letters; spaces allowed.
-                         // Examples: "BAABYY", "HBD BABY". Two words can wrap to two lines.
-  portrait: "assets/images/person.png",   // her picture for the "Starring" slide. "" = none
+  name: "Nidhayyyyy",      // his name, the way you'd write it in a sentence
+  nickname: "Nidhayyyy",  // what you call him. "" = use his name instead
+  lights: "Nidhayyy",    // what the sign spells at the big moment (up to 20 letters)
+  portrait: "assets/images/nidhay.jpeg",   // his picture for the "Starring" slide. "" = none
 
   /* ---------- 2. Who it's from -------------------------------------------- */
   from: "",              // your name. "" = your name is never shown anywhere
-  replyLink: "",         // optional: a link she can tap at the very end to message you,
-                         // e.g. "https://wa.me/6281234567890". "" = no button
+  replyLink: "",         // optional: a link he can tap at the very end to message you,
+  // e.g. "https://wa.me/6281234567890". "" = no button
 
   /* ---------- 3. Dates and clocks ----------------------------------------- */
-  birthdayDate: "",      // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
-                         // Before midnight of that day the page stays locked and shows
-                         // a countdown. "" = never locked.
-                         // Testing? Open index.html?preview to skip the lock.
-  locale: "en-US",       // how dates are written: "en-US", "en-GB", "id-ID", ...
+  birthdayDate: "",      // set to "2026-12-11" if you want it locked until midnight on his birthday.
+  // "" = unlocked right away. Testing? Open index.html?preview to skip the lock.
+  locale: "en-US",       // how dates are written: "en-US", "en-GB", "en-IN", ...
   clock: "12h",          // "12h" shows 12:03 AM, "24h" shows 00:03
 
   /* ---------- 4. The cake -------------------------------------------------- */
-  age: null,             // optional. A number like 24 puts number candles "2" and "4"
-                         // on the cake. null = plain candles instead
-  candles: 5,            // how many plain candles when age is null (1 to 9)
+  age: 18,               // Born Dec 11, 2008 — puts "1" and "8" number candles on the cake
+  candles: 5,            // fallback plain candles if age is set to null (1 to 9)
 
-  /* ---------- 5. Photos (1 to 12, any shape) ------------------------------- */
-  // Every photo is shown whole, never cropped. "caption" is optional: "" = none.
-  // Only photo1.jpg and photo2.jpg are listed: photo3.jpg to photo5.jpg in the
-  // folder are copies of them. To add a photo, put it in assets/images, copy the
-  // example line below, remove the // in front of it and change the file name.
-  // To remove a photo, delete its line.
+  /* ---------- 5. Photos & short video clips (1 to 12, any shape) ------------ */
+  // Every photo or short video is shown whole, never cropped. "caption" is optional: "" = none.
+  // Supports images (.jpg, .png, .webp) and short silent looping videos (.mp4, .webm, .mov).
+  // Replace assets/videos/clip1.mp4 with your own 3–5 second clip whenever you're ready.
   photos: [
-    { src: "assets/images/photo1.jpg", caption: "" },
-    { src: "assets/images/photo2.jpg", caption: "" },
+    { src: "assets/images/photo.jpeg", caption: "" },
+    { src: "assets/videos/vdo.mp4", caption: "" },
     // { src: "assets/images/photo3.jpg", caption: "" },
   ],
 
   /* ---------- 6. Music ----------------------------------------------------- */
   music: {
     src: "assets/audio/hbd.mp3",   // "" = no music at all
-    volume: 0.9,                   // 0 (silent) to 1 (full)
-    // At the big moment the room sings "happy birthday dear ..." and her name
+    volume: 0.48,                   // 0 (silent) to 1 (full)
+    // At the big moment the room sings "happy birthday dear ..." and his name
     // lights up exactly on the name. These three numbers fit hbd.mp3 only.
     // Using another song? Leave them alone: when your song is a different
     // length, the page notices and restarts your song from the top instead.
@@ -72,74 +65,21 @@ window.BDAY_CONFIG = {
   /* ---------- 7. Your message ---------------------------------------------- */
   // One line here = one line on a card. An EMPTY line starts the next card.
   // Up to 5 lines fit on a card; a longer card is split into smaller cards for you.
-  // No empty lines at all? Then the lines are grouped into cards of about 3.
-  // Every word is shown exactly as you type it.
   message: `
-Today is...
-as beautiful as other days
+Ten years since 4th standard.
+We’ve basically grown up together,
+from hanging out every chance we got
+to somehow standing here at 18.
 
-but you realize
-another year has gone
-in a blink of the eyes
+Having you around these 10 years has 
+meant more than you know. Happy 18th, Nidhayyy. 
+Always in your corner.
 
-however
-Do you know..?
-today is just special
-so special to you
-
-that's why
-Let's make it...
-the best celebration ever
-
-and let me share...
-a piece of happiness to you
-I made all this...
-as a birthday present to you
-
-I'm glad we met on zzz
-thanks for the friendship we made
-thanks for everything
-
-I wish you all the best
-May your life be at ease
-May all your wishes come true
-
-Remember
-your ambitions
-you live as a free bird...
-flying in the blue sky
-
-Now things are different...
-real story of your life
-is just about to begin
-indeed..
-
-but...
-don't worry
-
-because...
-God has your back
-
-and
-this year will be better
-and I hope
-you'll find...
-happiness along the way
-
-keep your spirit up
-enjoy every single moment...
-that you experience today
-
-fill it with your most beautiful smile
-and make it the best memory..
-
-lastly...
-I'd like to wish you one more time
-a very happy birthday babyy ❤️
+Acha ek aur cheez... LEGA?
 `,
 
   /* ---------- 8. Analytics (optional) -------------------------------------- */
-  googleAnalyticsId: "G-8SQ2H9J48M",   // "" = no tracking script is loaded at all
+  googleAnalyticsId: "",   // "" = no tracking script is loaded at all
 
   /* ---------- 9. Every word on the screen ---------------------------------- */
   // Reword or translate anything below. Words in {curly braces} are filled in
@@ -148,74 +88,74 @@ a very happy birthday babyy ❤️
   // A line that uses {from} is simply not shown while "from" (part 2) is "".
   ui: {
     meta: {
-      title: "Happy birthday, {name}"                     // the browser tab
+      title: "Happy 18th, {name}"                         // the browser tab
     },
     chrome: {                                             // the thin bar at the top
       slate: "Scene {n} of {total}",
-      soundHint: "(Sound on, if you can)",
+      soundHint: "(Turn your sound on)",
       pauseMusic: "Pause music",
       playMusic: "Play music"
     },
     countdown: {                                          // only if birthdayDate is in the future
-      slug: "INT. A DARK ROOM — NOT YET",
-      lead: "Not yet, {nickname}.",
-      line: "This room opens at midnight on your birthday.",
+      slug: "INT. A DARK ROOM — ALMOST MIDNIGHT",
+      lead: "Hold on, {nickname}.",
+      line: "This unlocks at midnight on December 11.",
       oneDay: "{n} DAY",                                  // shown before the clock: 1 DAY 03:14:09
       manyDays: "{n} DAYS",                               // 2 DAYS 03:14:09
-      hint: "(Leave this open. It starts by itself.)",
+      hint: "(Keep this open. It starts on its own.)",
       timerLabel: "Time left until midnight"              // read aloud by screen readers
     },
     dark: {                                               // scene 1: the dark room
       slug: "INT. A DARK ROOM — {time}",
-      leadOfficial: "It’s officially your birthday, {name}.",   // first hour of the day
-      leadToday: "It’s your birthday, {name}.",                 // later on the birthday
-      leadDefault: "Happy birthday, {name}.",                   // any other time
-      line: "Every light in here is yours to turn on.",
+      leadOfficial: "Welcome to 18, {name}.",             // first hour of the day
+      leadToday: "It’s officially your day, {name}.",     // later on the birthday
+      leadDefault: "Happy birthday bhai, {name}.",                 // any other time
+      line: "Light jala",
       cordLabel: "Pull for the lights",
       cordAria: "Pull the cord to turn on the lights",
-      cordHint: "(A tap works too.)",
-      lightsUp: "(Lights up. It’s all for you.)",
-      midnight: "(You came at midnight. Of course you did.)",
-      playRecord: "Put the record on"
+      cordHint: "(Or just tap it.)",
+      lightsUp: "(Ajaaaaa)",
+      midnight: "(Right at midnight. Respect.)",
+      playRecord: "Put the music on"
     },
     record: {                                             // scene 2: the record player
-      playing: "(It’s your song today.)",
-      blocked: "(No sound? Tap Play music, up top.)",
-      missing: "(The record’s quiet tonight. The show goes on.)",
+      playing: ".",
+      blocked: "(No sound? Tap Play music up top.)",
+      missing: "(Quiet tonight, but the show goes on.)",
       projectorOn: "Turn on the projector"
     },
-    projector: {                                          // scene 3: the photos
-      starring: "STARRING",
+    projector: {                                          // scene 3: the photos & video clips
+      starring: "YE KON HAIII 🤣",
       portraitAlt: "{name}",
-      next: "Next photo",
+      next: "Next slide",
       back: "Back",
       skip: "Skip to the cake",
-      counter: "Photo {n} / {total}",
-      photoAlt: "Photo {n} of {total}",
+      counter: "Slide {n} / {total}",
+      photoAlt: "Slide {n} of {total}",
       captionHint: "(add a caption in config.js)",        // only seen with ?preview
       bringCake: "Bring out the cake"
     },
     cake: {                                               // scene 4: candles and the wish
-      enter: "(Candles first. Then a wish.)",
+      enter: "(Candle jala aur apni wish mang)",
       strike: "Strike a match",
       strikeHint: "(Tap it, or swipe the match along the box.)",
       light: "Light the candles",
       lightHint: "(Touch the flame to each wick, or tap Light the candles.)",
       counter: "{n} of {total} lit",
       candleAria: "Light candle {n} of {total}",
-      wish: "Make a wish. Take your time.",
-      hold: "Hold to blow out the candles",
-      holdLonger: "Hold it a little longer.",
+      wish: "Make a real wish. Take a second.",
+      hold: "Hold to blow them out",
+      holdLonger: "Hold it a bit longer.",
       useMic: "or blow into your mic",
-      micNote: "(Nothing is recorded.)",
-      listening: "Blow now. I’m listening.",
-      micFailed: "Couldn’t hear you. Hold the label instead."
+      micNote: ":)",
+      listening: "Go ahead, blow.",
+      micFailed: "Didn’t catch that. Hold the button instead."
     },
     peak: {                                               // scene 5: your name in lights
       title: "Happy birthday,",
-      wishMade: "(Wish made at {time}. Don’t tell anyone.)",
-      openCard: "Open your card",
-      encore: "Light your name again",
+      wishMade: "(Wish locked in at {time}. Don’t tell anyone.)",
+      openCard: "Read what I wrote",
+      encore: "Light it up again",
       sr: "Happy birthday, {name}. Your name is in lights.",
       srCustom: "Happy birthday, {name}. The sign says {lights}."
     },
@@ -231,21 +171,21 @@ a very happy birthday babyy ❤️
       heading: "For {nickname}",
       stamp: "({date} · {time})",
       signoff: "— {from}",
-      save: "Save it as a picture",
-      saved: "(Saved. Look in your downloads.)",
-      savedIos: "(Press and hold the picture to keep it.)",
+      save: "Save this as a picture",
+      saved: "(Saved. Check your downloads.)",
+      savedIos: "(Press and hold the picture to save it.)",
       close: "Close",
-      fileName: "a-letter-for-{name}"
+      fileName: "happy-18th-{name}"
     },
-    curtain: {                                            // scene 7: one light stays on
-      direction: "(The show’s over. One light stays on for you.)",
-      title: "Happy birthday, {name}.",
-      playbill: "Opening night · {date} · {time}",
-      credit: "Lights, music and words by {from}.",
-      replay: "Start from the top",
+    curtain: {                                            // scene 7: closing
+      direction: "(Big year ahead, man. Go take it.)",
+      title: "Happy 18th, {name}.",
+      playbill: "Turning 18 · {date} · {time}",
+      credit: "Made for you by {from}.",
+      replay: "Watch it again",
       relight: "or light the candles again",
-      reply: "Write back to {from}",
-      replyNoName: "Write back"
+      reply: "Message {from}",
+      replyNoName: "Message me"
     },
     rehearsal: {                                          // notes for YOU, only with ?preview
       heading: "REHEARSAL NOTES",
@@ -259,7 +199,7 @@ a very happy birthday babyy ❤️
       signTrimmed: "The sign fits 20 characters, so it shows “{lights}”.",
       signEmoji: "The sign can’t light up emoji (a heart works), so it shows “{lights}”.",
       signSmall: "On phones the sign comes out small. A shorter word, or two words, reads bigger.",
-      dateInvalid: "birthdayDate “{value}” isn’t a date like 2026-12-01, so there’s no countdown.",
+      dateInvalid: "birthdayDate “{value}” isn’t a date like 2026-12-11, so there’s no countdown.",
       cardSplit: "A card had more than 5 lines, so it was split to fit.",
       replyRefused: "replyLink should start with https://, so the Write back button is hidden.",
       missingText: "Some words are missing in config.js: {key}.",

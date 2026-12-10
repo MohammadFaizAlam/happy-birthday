@@ -10,7 +10,7 @@
   var wall, title, star, portrait, nameEl, slots = [], hit, beam, machine, lens;
   var cap, counter, row, next, cake, back, skip;
   var k = 0, shown = null, changing = false, keepId = 0, capTok = 0, settled = false;
-  var geo = null, fit = {}, dust = [], dustW = -1;
+  var geo = null, fit = {}, dust = [], dustW = -1, bgHushed = false;
 
   function U() { return BDAY.util; }
   /* lines read as one announcement: a full stop between them, unless a line already ends a sentence */
@@ -22,7 +22,7 @@
   function count() { return BDAY.photos.count(); }
   function controls() { return [next, cake, back, skip]; }
   function clampR(r) { return r > 0 && isFinite(r) ? Math.min(MAX_R, Math.max(MIN_R, r)) : 16 / 9; }
-  function noop() {}
+  function noop() { }
   function state() { BDAY.state.photos = { usable: count(), index: k }; }
 
   /* an opacity fade from wherever the element is now (WAAPI, design ms, paused with the tab) */
@@ -114,8 +114,10 @@
     ctx.ui.appendChild(c);
     try {
       var cc = c.querySelector('.proj-caption'), cn = c.querySelector('.counter'), r = c.querySelector('.proj-row');
-      var ctl = { next: c.querySelector('.proj-next'), cake: c.querySelector('.proj-cake'), back: c.querySelector('.proj-back'),
-        skip: c.querySelector('.proj-skip') };
+      var ctl = {
+        next: c.querySelector('.proj-next'), cake: c.querySelector('.proj-cake'), back: c.querySelector('.proj-back'),
+        skip: c.querySelector('.proj-skip')
+      };
       var tallest = '', th = 0;
       out.grid = plan(r, ctl, count() >= 4);
       grid(r, out.grid);
@@ -156,8 +158,10 @@
     });
     /* the optical centre is fixed: the tallest frame leaves beamLen of beam; a shorter one, a longer beam */
     var top0 = Math.max(0, (Hw - hmax - beamLen - below) / 2), cy = top0 + hmax / 2, lensY = top0 + hmax + beamLen;
-    geo = { Ww: Ww, Hw: Hw, left: r.left, top: r.top, maxW: maxW, cy: cy, lensY: lensY, mw: mw, mh: mh,
-      hcap: Math.min(maxH, 2 * cy, 2 * (lensY - 56 - cy)) };
+    geo = {
+      Ww: Ww, Hw: Hw, left: r.left, top: r.top, maxW: maxW, cy: cy, lensY: lensY, mw: mw, mh: mh,
+      hcap: Math.min(maxH, 2 * cy, 2 * (lensY - 56 - cy))
+    };
     machine.style.width = mw + 'px';
     machine.style.top = Math.round(lensY - mh * LENS_Y) + 'px';
   }
@@ -206,22 +210,96 @@
     var L = geo.L, w = geo.w, lens = geo.mw * LENS_W, cx = geo.left + geo.Ww / 2, y0 = geo.top + geo.bottom;
     var at = function (f) { return w - (w - lens) * f; };
     dust = [BDAY.fx.dust({ rect: { x: cx - at(0.45) / 2, y: y0 + 2, w: at(0.45), h: L * 0.45 - 2 }, count: 12 }),
-      BDAY.fx.dust({ rect: { x: cx - at(0.85) / 2, y: y0 + L * 0.45, w: at(0.85), h: L * 0.4 }, count: 8 })];
+    BDAY.fx.dust({ rect: { x: cx - at(0.85) / 2, y: y0 + L * 0.45, w: at(0.85), h: L * 0.4 }, count: 8 })];
     dustW = w + L;
   }
 
-  /* ---- slots: two photo frames, one shown and one decoding the next slide ahead (3 <img> at most) ---- */
+  /* ---- slots: two media frames, one shown and one decoding/buffering the next slide ahead ---- */
+  function pauseSlot(s) {
+    if (!s || !s.vid) return;
+    try { if (!s.vid.paused) s.vid.pause(); } catch (e) { }
+  }
+  function pauseAllVideos() {
+    slots.forEach(pauseSlot);
+  }
+  function muteBgMusic() {
+    if (!bgHushed && BDAY.audio && BDAY.audio.state() === 'playing') {
+      bgHushed = true;
+      BDAY.audio.hush(250, { cut: 'start' });
+    }
+  }
+  function restoreBgMusic() {
+    if (bgHushed) {
+      bgHushed = false;
+      if (BDAY.audio && BDAY.audio.state() === 'hushed') BDAY.audio.resume();
+    }
+  }
+  function playSlot(s) {
+    if (!s || s.kind !== 'video' || !s.vid) return;
+    try {
+      s.vid.muted = !!(BDAY.audio && BDAY.audio.userPaused);
+      s.vid.defaultMuted = false;
+      s.vid.loop = true;
+      s.vid.controls = false;
+      s.vid.volume = BDAY.cfg.music.volume; // matches config.js (or set a number like 0.6)
+      if (s.vid.readyState >= 1 && s.vid.currentTime > 0.1) s.vid.currentTime = 0;
+      var p = s.vid.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          s.vid.muted = true;
+          var p2 = s.vid.play();
+          if (p2 && typeof p2.catch === 'function') p2.catch(noop);
+        });
+      }
+    } catch (e) { }
+  }
+  function waitVideoReady(vid) {
+    if (vid.readyState >= 2) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = function () {
+        vid.removeEventListener('loadeddata', done);
+        vid.removeEventListener('canplay', done);
+        vid.removeEventListener('error', done);
+        resolve();
+      };
+      vid.addEventListener('loadeddata', done, { once: true });
+      vid.addEventListener('canplay', done, { once: true });
+      vid.addEventListener('error', done, { once: true });
+    });
+  }
   function slotOf(src) {
     for (var i = 0; i < slots.length; i++) if (slots[i].src === src) return slots[i];
     for (var j = 0; j < slots.length; j++) if (slots[j].el !== shown) return slots[j];
     return slots[0];
   }
   function assign(ctx, s, e) {
+    var isVid = e.kind === 'video';
+    s.ratio = clampR(e.ratio);
+    if (isVid) {
+      s.kind = 'video';
+      s.img.hidden = true;
+      s.vid.hidden = false;
+      if (s.src !== e.src) {
+        s.src = e.src;
+        pauseSlot(s);
+        s.vid.muted = true;
+        s.vid.defaultMuted = true;
+        s.vid.loop = true;
+        s.vid.playsInline = true;
+        s.vid.controls = false;
+        s.vid.src = e.src;
+        s.vid.load();
+      }
+      return Promise.race([waitVideoReady(s.vid), ctx.wait(1500)]);
+    }
+    s.kind = 'image';
+    pauseSlot(s);
+    s.vid.hidden = true;
+    s.img.hidden = false;
     if (s.src !== e.src) {
       s.src = e.src;
       s.img.src = e.src;
     }
-    s.ratio = clampR(e.ratio);
     var dec = s.img.decode ? s.img.decode().then(noop, noop) : Promise.resolve();
     return Promise.race([dec, ctx.wait(400)]);
   }
@@ -298,10 +376,33 @@
   }
   function swap(ctx, res, old) {
     var rd = ctx.reduced, N = count(), f = res.to ? res.slot.el : title;
+    var oldSlot = old && old !== f ? slotFor(old) : null;
     k = res.to;
     place(f, res.to ? res.slot.ratio : TITLE_R);
-    if (res.to) res.slot.img.alt = res.e.caption || BDAY.t('projector.photoAlt', { n: k, total: N }) || '';
-    if (old && old !== f) fade(old, 0, rd ? 200 : 0);
+if (res.to) {
+      var alt = res.e.caption || BDAY.t('projector.photoAlt', { n: k, total: N }) || '';
+      if (res.slot.kind === 'video') {
+        res.slot.img.alt = '';
+        res.slot.el.setAttribute('role', 'img');
+        res.slot.el.setAttribute('aria-label', alt);
+        muteBgMusic();
+        playSlot(res.slot);
+      } else {
+        res.slot.el.removeAttribute('role');
+        res.slot.el.removeAttribute('aria-label');
+        res.slot.img.alt = alt;
+        restoreBgMusic();
+      }
+    } else {
+      restoreBgMusic();
+    }
+    if (old && old !== f) {
+      var pOut = fade(old, 0, rd ? 200 : 0);
+      if (oldSlot && oldSlot.vid) {
+        if (rd) pOut.then(function () { if (shown !== old) pauseSlot(oldSlot); });
+        else pauseSlot(oldSlot);
+      }
+    }
     fade(f, 1, rd ? 200 : 250);
     if (!rd) light(1, 250);
     shown = f;
@@ -352,6 +453,8 @@
 
   function quiet() {
     stopDust();
+    pauseAllVideos();
+    restoreBgMusic();
     [title, beam].concat(lens, slots.map(function (s) { return s.el; })).forEach(function (n) { cut(n, 0); });
     controls().concat([cap, counter]).forEach(function (n) { n.setAttribute('hidden', ''); });
     expose(null);
@@ -381,7 +484,25 @@
       });
       slots = [0, 1].map(function () {
         var img = el('img', { class: 'proj-photo', alt: '', decoding: 'async' });
-        return { el: el('div', { class: 'proj-frame' }, img), img: img, src: '', ratio: 16 / 9 };
+        var vid = el('video', {
+          class: 'proj-photo proj-video',
+          muted: '',
+          loop: '',
+          playsinline: '',
+          preload: 'auto',
+          tabindex: '-1',
+          'aria-hidden': 'true',
+          hidden: true
+        });
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.controls = false;
+        vid.disablePictureInPicture = true;
+        vid.setAttribute('webkit-playsinline', '');
+        vid.setAttribute('disableRemotePlayback', '');
+        return { el: el('div', { class: 'proj-frame' }, img, vid), img: img, vid: vid, kind: 'image', src: '', ratio: 16 / 9 };
       });
       hit = el('div', { class: 'proj-hit', 'aria-hidden': 'true' });
       beam = el('div', { class: 'proj-beam', 'aria-hidden': 'true' });
@@ -428,6 +549,15 @@
       state();
       ctx.on(BDAY, 'fonts:late', function () { layout(ctx); place(shown, shown === title ? TITLE_R : slotFor(shown).ratio); });
       ctx.on(BDAY, 'reduced', function (d) { if (d && d.on) stopDust(); });
+      ctx.listen(document, 'visibilitychange', function () {
+        if (document.hidden) { pauseAllVideos(); return; }
+        if (!ctx.isCurrent() || !shown || shown === title) return;
+        var active = slotFor(shown);
+        if (active && active.kind === 'video' && active.vid) {
+          var p = active.vid.play();
+          if (p && typeof p.catch === 'function') p.catch(noop);
+        }
+      });
       ctx.at(600, function () { light(1, rd ? 200 : 400); });
       ctx.at(1000, function () {
         fade(title, 1, rd ? 200 : 400);
@@ -436,7 +566,7 @@
       });
       ctx.at(1200, function () { sync(ctx, true); prefetch(ctx); });
     },
-    exit: function () { stopDust(); changing = false; },
+exit: function () { stopDust(); pauseAllVideos(); restoreBgMusic(); changing = false; },
     resize: function (ctx) {
       if (!geo) return;
       layout(ctx);
@@ -446,7 +576,19 @@
     reset: function () {
       k = 0; changing = false; shown = null; geo = null;
       quiet();
-      slots.forEach(function (s) { s.img.removeAttribute('src'); s.src = ''; s.img.alt = ''; });
+      slots.forEach(function (s) {
+        pauseSlot(s);
+        s.img.removeAttribute('src');
+        s.img.alt = '';
+        s.img.hidden = false;
+        s.vid.removeAttribute('src');
+        s.vid.load();
+        s.vid.hidden = true;
+        s.el.removeAttribute('role');
+        s.el.removeAttribute('aria-label');
+        s.kind = 'image';
+        s.src = '';
+      });
       state();
     }
   });

@@ -103,10 +103,19 @@
     }
     return out;
   }
+  var VIDEO_RE = /\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i;
+  function isVideo(src, type) {
+    return str(type).toLowerCase() === 'video' || VIDEO_RE.test(src);
+  }
   function photos(list, p) {
     var src = (Array.isArray(list) ? list : []).map(function (e) {
-      if (typeof e === 'string') return { src: e.trim(), caption: '' };
-      return e && typeof e === 'object' ? { src: str(e.src).trim(), caption: str(e.caption).trim() } : null;
+      if (typeof e === 'string') {
+        var s = e.trim();
+        return { src: s, caption: '', kind: isVideo(s) ? 'video' : 'image' };
+      }
+      if (!e || typeof e !== 'object') return null;
+      var u = str(e.src).trim();
+      return { src: u, caption: str(e.caption).trim(), kind: isVideo(u, e.type) ? 'video' : 'image' };
     }).filter(function (e) { return e && e.src; });
     var n = p.photos != null ? Math.max(0, Math.min(12, p.photos)) : null;
     if (p.shapes) return shapes(n === null ? 8 : n);
@@ -291,14 +300,41 @@
      decodes one slide ahead into its own two slots. */
   var items = [], portraitItem = null;
   function loadItem(e, noteKey) {
-    var it = { src: e.src, caption: e.caption || '', status: 'loading', entry: null, fail: noop };
+    var kind = e.kind === 'video' ? 'video' : 'image';
+    var it = { src: e.src, caption: e.caption || '', kind: kind, status: 'loading', entry: null, fail: noop };
     it.promise = new Promise(function (resolve) {
-      var img = new Image();
       var fail = function () {
         if (it.status === 'loading') { it.status = 'failed'; addNote(noteKey, { file: e.src }); }
         resolve();
       };
       it.fail = fail;
+      if (kind === 'video') {
+        var v = document.createElement('video');
+        var done = function () {
+          v.onloadedmetadata = v.onerror = null;
+          v = null;
+        };
+        v.muted = true;
+        v.defaultMuted = true;
+        v.playsInline = true;
+        v.setAttribute('playsinline', '');
+        v.setAttribute('muted', '');
+        v.preload = 'metadata';
+        v.onloadedmetadata = function () {
+          var w = v.videoWidth, h = v.videoHeight;
+          done();
+          if (it.status !== 'loading') { resolve(); return; }
+          if (!w || !h) { fail(); return; }
+          it.status = 'ok';
+          it.entry = { src: e.src, caption: it.caption, kind: 'video', w: w, h: h, ratio: w / h };
+          resolve();
+        };
+        v.onerror = function () { done(); fail(); };
+        v.src = e.src;
+        v.load();
+        return;
+      }
+      var img = new Image();
       img.onload = function () {
         var w = img.naturalWidth, h = img.naturalHeight;
         img.onload = img.onerror = null;
@@ -306,7 +342,7 @@
         if (it.status !== 'loading') { resolve(); return; }
         if (!w || !h) { fail(); return; }
         it.status = 'ok';
-        it.entry = { src: e.src, caption: it.caption, w: w, h: h, ratio: w / h };
+        it.entry = { src: e.src, caption: it.caption, kind: 'image', w: w, h: h, ratio: w / h };
         resolve();
       };
       img.onerror = function () { img.onload = img.onerror = null; img = null; fail(); };
