@@ -106,7 +106,7 @@ Acha ek aur cheez... LEGA?
       timerLabel: "Time left until midnight"              // read aloud by screen readers
     },
     dark: {                                               // scene 1: the dark room
-      slug: "INT. A DARK ROOM — {time}",
+      slug: "HALOOOO — {time}",
       leadOfficial: "Welcome to 18, {name}.",             // first hour of the day
       leadToday: "It’s officially your day, {name}.",     // later on the birthday
       leadDefault: "Happy birthday bhai, {name}.",                 // any other time
